@@ -718,7 +718,7 @@ const STATE = {
 // ==================== TIỆN ÍCH API & UI ====================
 function getEffectiveApiUrl() {
   const saved = localStorage.getItem('xtn2027_custom_api_url');
-  if (GAS_API_URL && GAS_API_URL !== 'PASTE_YOUR_GAS_WEB_APP_URL_HERE') return GAS_API_URL.trim();
+  if (GAS_API_URL && GAS_API_URL !== 'https://script.google.com/macros/s/AKfycbzH3eO8nI0mWAVoT5O-cOdES7hqw-HCq1eWRVAysmCJpKbbVOSZTbgjEPyazuqfib49/exec') return GAS_API_URL.trim();
   return (saved || '').trim();
 }
 
