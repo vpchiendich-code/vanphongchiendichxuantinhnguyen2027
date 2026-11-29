@@ -2258,8 +2258,8 @@ function renderKyGuiTab() {
 
   document.getElementById('mainContent').innerHTML = `
     <div class="subtabs">
-      <button class="subtab ${sub === 'kho' ? 'active' : ''}" onclick="STATE.filters.kgSubTab='kho';renderKyGuiTab()">📦 Kho & Phiếu ký gửi (${inStockCount} món đang tại VP)</button>
-      <button class="subtab ${sub === 'ban_giao' ? 'active' : ''}" onclick="STATE.filters.kgSubTab='ban_giao';renderKyGuiTab()">🤝 Yêu cầu bàn giao lấy đồ (${waitingBgCount} chờ)</button>
+      <button class="subtab ${sub === 'kho' ? 'active' : ''}" onclick="STATE.filters.kgSubTab='kho';renderKyGuiTab()">📦 KÝ GỬI (${inStockCount})</button>
+      <button class="subtab ${sub === 'ban_giao' ? 'active' : ''}" onclick="STATE.filters.kgSubTab='ban_giao';renderKyGuiTab()">🤝 BÀN GIAO (${waitingBgCount})</button>
     </div>
     <div id="kyGuiSubBody"></div>
   `;
@@ -2273,12 +2273,11 @@ function renderKyGuiKhoTab() {
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="card-title">📦 Quản lý Ký gửi Vật phẩm tại Văn phòng</div>
-          <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">Đội hình điền đề xuất ký gửi trước → Văn phòng kiểm đồ, chụp ảnh minh chứng và ký nhận lưu hệ thống. Khi cần lấy 1 phần hoặc toàn bộ đồ, tạo <b>Phiếu yêu cầu bàn giao</b>.</div>
+          <div class="card-title">📦 Quản lý ký gửi Vật phẩm</div>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">Đội hình điền đề xuất ký gửi → Văn phòng kiểm đồ, chụp ảnh minh chứng lưu hệ thống.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-outline btn-sm" title="Làm mới" onclick="switchTab('ky_gui')">🔄</button>
-          <button class="btn btn-soft btn-sm" onclick="openCreateBanGiaoModal()">🤝 Tạo phiếu yêu cầu bàn giao</button>
           <button class="btn btn-primary btn-sm" onclick="openCreateKyGuiModal()">+ Tạo đề xuất Ký gửi mới</button>
         </div>
       </div>
@@ -2296,7 +2295,7 @@ function renderKyGuiKhoTab() {
           <thead>
             <tr>
               <th>Đơn vị</th><th>Người gửi</th><th>Thời gian</th>
-              <th>Đồ vật & Tồn kho tại VP</th><th>Ảnh đồ vật & Người ký nhận</th>
+              <th>Vật phẩm</th><th>Ảnh đồ vật & Người ký nhận</th>
             </tr>
           </thead>
           <tbody id="kyGuiKhoTbody"></tbody>
@@ -3125,11 +3124,11 @@ function renderThuChiTab() {
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="card-title">💰 Sổ Thu Chi & Kho Hóa đơn Quyết toán</div>
+          <div class="card-title">💰 Sổ Thu Chi</div>
           <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">Hỗ trợ tải nhiều ảnh hóa đơn / file PDF cho mỗi khoản thu chi.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-outline btn-sm" onclick="exportThuChiXlsx()">⬇️ Xuất Excel Quyết toán</button>
+          <button class="btn btn-outline btn-sm" onclick="exportThuChiXlsx()">⬇️ Xuất Excel sổ thu chi</button>
           <button class="btn btn-primary btn-sm" onclick="openThuChiModal()">+ Ghi nhận Thu / Chi</button>
         </div>
       </div>
@@ -3172,15 +3171,13 @@ function renderThuChiRowsOnly() {
   const sumThu = filtered.filter(x => x.Loai_Giao_Dich === 'Thu').reduce((a, x) => a + (Number(x.So_Tien) || 0), 0);
   const sumChi = filtered.filter(x => x.Loai_Giao_Dich === 'Chi').reduce((a, x) => a + (Number(x.So_Tien) || 0), 0);
   const tonQuy = sumThu - sumChi;
-  const withBill = filtered.filter(x => splitLines(x.Link_Minh_Chung).length > 0).length;
 
   const statsEl = document.getElementById('thuChiStatsGrid');
   if (statsEl) {
     statsEl.innerHTML = `
+      <div class="stat-card"><div class="stat-label">Tồn Quỹ</div><div class="stat-val ${tonQuy >= 0 ? 'blue' : 'danger'}" style="font-size:24px;">${fmtMoney(tonQuy)}</div></div>
       <div class="stat-card"><div class="stat-label">Tổng Thu</div><div class="stat-val success" style="font-size:24px;">+${fmtMoney(sumThu)}</div></div>
       <div class="stat-card"><div class="stat-label">Tổng Chi</div><div class="stat-val danger" style="font-size:24px;">-${fmtMoney(sumChi)}</div></div>
-      <div class="stat-card"><div class="stat-label">Tồn Quỹ (Thu - Chi)</div><div class="stat-val ${tonQuy >= 0 ? 'blue' : 'danger'}" style="font-size:24px;">${fmtMoney(tonQuy)}</div></div>
-      <div class="stat-card"><div class="stat-label">Giao dịch có hóa đơn</div><div class="stat-val">${withBill}/${filtered.length}</div></div>
     `;
   }
 
@@ -3224,6 +3221,7 @@ function openThuChiModal(maGD = '') {
   const today = new Date().toISOString().slice(0, 10);
   const exLinks = splitLines(ex?.Link_Minh_Chung);
   const exIds = splitLines(ex?.Drive_File_ID);
+  const ctOptions = ['Có biên lai, hóa đơn', 'Hóa đơn đỏ (VAT)', 'Chuyển khoản / Bill', 'Không có hóa đơn'];
   initMultiBucket('thuchi_files', exLinks.map((u, i) => ({ url: u, name: 'Hóa đơn #' + (i + 1), id: exIds[i] || '' })));
 
   openModal(ex ? 'Chỉnh sửa Thu Chi • ' + maGD : 'Ghi nhận Thu / Chi & Lưu Hóa đơn', `
@@ -3253,17 +3251,23 @@ function openThuChiModal(maGD = '') {
       <div class="form-group"><label class="form-label">Đơn vị / Nhà cung cấp</label><input id="tcModalDonVi" class="form-input" value="${esc(ex?.Don_Vi_Lien_Quan || '')}" /></div>
     </div>
     <div class="form-group">
-      <label class="form-label">Loại chứng từ</label>
-      <select id="tcModalLoaiCT" class="form-select">
-        ${['Có biên lai, hóa đơn', 'Hóa đơn đỏ (VAT)', 'Chuyển khoản / Bill', 'Không có hóa đơn'].map(v => `<option ${ex?.Loai_Chung_Tu === v ? 'selected' : ''}>${v}</option>`).join('')}
-      </select>
+      <label class="form-label">Loại chứng từ (Có thể chọn nhiều)</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+        ${ctOptions.map(v => {
+          const isChk = ex ? String(ex.Loai_Chung_Tu || '').includes(v) : (v === 'Có biên lai, hóa đơn');
+          return `<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid #D1D5DB;border-radius:10px;background:#FFFDF6;font-size:13px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" name="tcModalLoaiCT" value="${esc(v)}" ${isChk ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--primary);" />
+            <span>${esc(v)}</span>
+          </label>`;
+        }).join('')}
+      </div>
     </div>
     <div class="form-group">
       <label class="form-label">🧾 Chọn / Chụp NHIỀU ảnh Hóa đơn, Biên lai hoặc PDF</label>
       <input type="file" multiple accept="image/*,.pdf" class="form-input" onchange="handleMultiFileInput('thuchi_files', this, true)" />
       <div id="bucket_ui_thuchi_files"></div>
     </div>
-    <div class="form-group"><label class="form-label">Ghi chú quyết toán</label><input id="tcModalNote" class="form-input" value="${esc(ex?.Ghi_Chu || '')}" /></div>
+    <div class="form-group"><label class="form-label">Ghi chú</label><input id="tcModalNote" class="form-input" value="${esc(ex?.Ghi_Chu || '')}" /></div>
     <div style="display:flex;justify-content:flex-end;gap:10px;">
       <button class="btn btn-outline" onclick="closeModal()">Hủy</button>
       <button class="btn btn-primary" onclick="submitSaveThuChi('${esc(maGD)}')">💾 Lưu giao dịch & Chứng từ</button>
@@ -3274,6 +3278,8 @@ function openThuChiModal(maGD = '') {
 
 async function submitSaveThuChi(maGD) {
   const b = STATE.multiBuckets['thuchi_files'] || { existing: [], added: [] };
+  const checkedCT = [...document.querySelectorAll('input[name="tcModalLoaiCT"]:checked')].map(el => el.value);
+  if (!checkedCT.length) return toast('Vui lòng chọn ít nhất 1 loại chứng từ.', 'error');
   try {
     const res = await apiCall('saveThuChi', {
       Ma_Giao_Dich: maGD,
@@ -3284,7 +3290,7 @@ async function submitSaveThuChi(maGD) {
       Noi_Dung_Muc_Thanh_Toan: document.getElementById('tcModalNoiDung').value.trim(),
       Nguoi_Thuc_Hien: document.getElementById('tcModalNguoi').value.trim(),
       Don_Vi_Lien_Quan: document.getElementById('tcModalDonVi').value.trim(),
-      Loai_Chung_Tu: document.getElementById('tcModalLoaiCT').value,
+      Loai_Chung_Tu: checkedCT.join('; '),
       Ghi_Chu: document.getElementById('tcModalNote').value.trim(),
       keepLinks: b.existing.map(x => x.url),
       keepIds: b.existing.map(x => x.id || ''),
@@ -3666,24 +3672,21 @@ function renderAdminTieuChi() {
     const activeCriteria = criteria.filter(c => c.Trang_Thai === 'Đang áp dụng');
     const defaultTc = (activeCriteria.find(c => c.Loai_Minh_Chung === 'Tự động') || activeCriteria[0])?.Ma_Tieu_Chi || '';
     innerHtml = `
-      <div style="padding:12px 14px;background:var(--bg-warm);border:1px solid var(--border-warm);border-radius:11px;margin-bottom:14px;font-size:13px;">
-        ⚡ <b>Cập nhật tiêu chí tự động (1 buổi):</b> Chọn tiêu chí (nên đặt Loại minh chứng là <b>Tự động</b> trong Danh mục tiêu chí), sau đó dán cột <b>MSSV</b> từ sheet điểm danh vào bên dưới hoặc dán thẳng vào tab <code>DiemDanh_TieuChi</code> trên Google Sheet tổng. Chiến sĩ có MSSV khớp sẽ tự động chuyển sang <b>✅ Đạt</b>.
-      </div>
       <div class="form-grid-2">
         <div class="form-group">
-          <label class="form-label">Chọn Tiêu chí cần điểm danh *</label>
+          <label class="form-label">Chọn tiêu chí *</label>
           <select id="ddTcSelect" class="form-select">
             ${activeCriteria.map(c => `<option value="${esc(c.Ma_Tieu_Chi)}" ${c.Ma_Tieu_Chi === defaultTc ? 'selected' : ''}>${esc(c.Ma_Tieu_Chi)} — ${esc(c.Ten_Tieu_Chi)} ${c.Loai_Minh_Chung === 'Tự động' ? '[Tự động]' : ''}</option>`).join('')}
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">Ghi chú buổi điểm danh</label>
-          <input id="ddNoteInp" class="form-input" placeholder="VD: Điểm danh Lễ Ra quân 15/01" />
+          <label class="form-label">Tên chương trình *</label>
+          <input id="ddNoteInp" class="form-input" placeholder="VD: Lễ Ra quân Chiến dịch XTN 2027" required />
         </div>
       </div>
       <div class="form-group">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
-          <label class="form-label" style="margin-bottom:0;">Dán danh sách MSSV (mỗi dòng 1 MSSV hoặc dán 2 cột MSSV | Họ tên từ Sheet/Excel) *</label>
+          <label class="form-label" style="margin-bottom:0;">Dán danh sách MSSV (mỗi dòng 1 MSSV) *</label>
           <label class="btn btn-outline btn-sm" style="cursor:pointer;">📊 Đọc từ file Excel/CSV<input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="loadDiemDanhFromExcel(this)" /></label>
         </div>
         <textarea id="ddPasteArea" class="form-textarea" rows="4" placeholder="311244048&#10;411245304&#10;511246999"></textarea>
@@ -3699,11 +3702,11 @@ function renderAdminTieuChi() {
             <option value="">Tất cả tiêu chí</option>
             ${criteria.map(c => `<option value="${esc(c.Ma_Tieu_Chi)}" ${STATE.filters.ddTcFilter === c.Ma_Tieu_Chi ? 'selected' : ''}>${esc(c.Ma_Tieu_Chi)} — ${esc(c.Ten_Tieu_Chi)}</option>`).join('')}
           </select>
-          <input class="form-input" placeholder="Tìm MSSV, Họ tên, Ghi chú..." value="${esc(STATE.filters.ddSearch || '')}" oninput="STATE.filters.ddSearch=this.value;renderDiemDanhRowsOnly()" />
+          <input class="form-input" placeholder="Tìm MSSV, Họ tên, Tên chương trình..." value="${esc(STATE.filters.ddSearch || '')}" oninput="STATE.filters.ddSearch=this.value;renderDiemDanhRowsOnly()" />
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Tiêu chí</th><th>MSSV</th><th>Họ và tên</th><th>Ghi chú</th><th>Cập nhật lúc</th><th></th></tr></thead>
+            <thead><tr><th>Tiêu chí</th><th>MSSV</th><th>Họ và tên</th><th>Tên chương trình</th><th>Cập nhật lúc</th><th></th></tr></thead>
             <tbody id="ddListTbody"></tbody>
           </table>
         </div>
@@ -3795,9 +3798,9 @@ function renderAdminTieuChi() {
 
   document.getElementById('mainContent').innerHTML = `
     <div class="card">
-      <div class="card-header"><div class="card-title">🏅 Quản lý & Xét duyệt Tiêu chí Chiến sĩ</div></div>
+      <div class="card-header"><div class="card-title">🏅 Quản lý tiêu chí Chiến sĩ</div></div>
       <div class="subtabs">
-        <button class="subtab ${subTab === 'duyet' ? 'active' : ''}" onclick="STATE.filters.tieuChiAdminSub='duyet';renderAdminTieuChi()">📋 Duyệt bài nộp (${subs.filter(x => x.Trang_Thai_Xet === 'Chờ duyệt').length} chờ)</button>
+        <button class="subtab ${subTab === 'duyet' ? 'active' : ''}" onclick="STATE.filters.tieuChiAdminSub='duyet';renderAdminTieuChi()">📋 Duyệt tiêu chí (${subs.filter(x => x.Trang_Thai_Xet === 'Chờ duyệt').length} chờ)</button>
         <button class="subtab ${subTab === 'diem_danh' ? 'active' : ''}" onclick="STATE.filters.tieuChiAdminSub='diem_danh';renderAdminTieuChi()">⚡ Điểm danh tự động (${attendance.length})</button>
         <button class="subtab ${subTab === 'phan_cong' ? 'active' : ''}" onclick="STATE.filters.tieuChiAdminSub='phan_cong';renderAdminTieuChi()">👥 Phân công chấm (${assignments.length})</button>
         <button class="subtab ${subTab === 'tonghop' ? 'active' : ''}" onclick="STATE.filters.tieuChiAdminSub='tonghop';renderAdminTieuChi()">📊 Tổng hợp</button>
@@ -3849,6 +3852,7 @@ async function submitImportDiemDanhAction() {
   const ghiChu = document.getElementById('ddNoteInp')?.value.trim() || '';
   const raw = (document.getElementById('ddPasteArea')?.value || '').trim();
   if (!maTC) return toast('Vui lòng chọn tiêu chí.', 'error');
+  if (!ghiChu) return toast('Vui lòng nhập Tên chương trình.', 'error');
   if (!raw) return toast('Vui lòng dán ít nhất 1 MSSV.', 'error');
 
   const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
@@ -4000,10 +4004,7 @@ function renderUsersTab() {
   document.getElementById('mainContent').innerHTML = `
     <div class="card">
       <div class="card-header">
-        <div>
-          <div class="card-title">🔐 Quản lý Tài khoản & Khóa thiết bị (<span id="usersCountSpan">0</span>/${STATE.users.length})</div>
-          <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">Hỗ trợ Reset mật khẩu và <b>Reset máy (Device ID)</b> khi chiến sĩ VP đổi thiết bị.</div>
-        </div>
+        <div class="card-title">🔐 Quản lý Tài khoản & Khóa thiết bị (<span id="usersCountSpan">0</span>/${STATE.users.length})</div>
         <button class="btn btn-primary btn-sm" onclick="openUserModal()">+ Thêm Tài khoản</button>
       </div>
       <div class="toolbar">
@@ -4030,35 +4031,40 @@ function renderUsersTab() {
 
 function renderUsersRowsOnly() {
   const f = STATE.filters;
-  const filtered = STATE.users.filter(u => {
-    if (f.userRole && u.Role !== f.userRole) return false;
-    if (f.userResetOnly && u.Yeu_Cau_Reset_MK !== 'Đang yêu cầu') return false;
-    if (f.userSearch && !(u.Username_MSSV + ' ' + u.Ho_Ten + ' ' + u.Don_Vi_Doi_Hinh).toLowerCase().includes(f.userSearch.toLowerCase())) return false;
-    return true;
-  });
+  const filtered = STATE.users
+    .filter(u => {
+      if (f.userRole && u.Role !== f.userRole) return false;
+      if (f.userResetOnly && u.Yeu_Cau_Reset_MK !== 'Đang yêu cầu') return false;
+      if (f.userSearch && !(u.Username_MSSV + ' ' + u.Ho_Ten + ' ' + u.Don_Vi_Doi_Hinh).toLowerCase().includes(f.userSearch.toLowerCase())) return false;
+      return true;
+    })
+    .sort((a, b) => (a.Trang_Thai === 'Tạm khóa' ? 1 : 0) - (b.Trang_Thai === 'Tạm khóa' ? 1 : 0));
+
   const cntEl = document.getElementById('usersCountSpan');
   if (cntEl) cntEl.textContent = filtered.length;
   const tbody = document.getElementById('usersTbody');
   if (!tbody) return;
-  tbody.innerHTML = filtered.length ? filtered.map(u => `
-    <tr class="${u.Yeu_Cau_Reset_MK === 'Đang yêu cầu' ? 'row-dup' : ''}">
-      <td><b>${esc(u.Username_MSSV)}</b></td>
-      <td><b>${esc(u.Ho_Ten)}</b><br><span style="font-size:11.5px;color:#6B7280;">${esc(u.SDT)}</span></td>
-      <td><span class="badge badge-blue">${esc(u.Role)}</span></td>
-      <td>${esc(u.Don_Vi_Doi_Hinh)}</td>
-      <td style="font-size:11.5px;">${u.Device_ID ? `<code>${esc(u.Device_ID)}</code>` : '<span style="color:#9CA3AF;">Chưa gắn</span>'}</td>
-      <td>
-        <span class="badge ${u.Trang_Thai === 'Hoạt động' ? 'badge-green' : 'badge-gray'}">${esc(u.Trang_Thai)}</span>
-        ${u.Yeu_Cau_Reset_MK === 'Đang yêu cầu' ? '<div style="margin-top:3px;"><span class="badge badge-red">⚠️ Xin Reset MK</span></div>' : ''}
-      </td>
-      <td style="white-space:nowrap;">
-        <button class="btn btn-outline btn-sm" onclick="openUserModal('${esc(u.Username_MSSV)}')">Sửa</button>
-        <button class="btn btn-soft btn-sm" onclick="resetPwAction('${esc(u.Username_MSSV)}')">🔑 MK</button>
-        ${u.Device_ID ? `<button class="btn btn-outline btn-sm" onclick="resetDeviceAction('${esc(u.Username_MSSV)}')">📱 Reset máy</button>` : ''}
-        <button class="btn btn-outline btn-sm" onclick="toggleUserStatusAction('${esc(u.Username_MSSV)}')">${u.Trang_Thai === 'Hoạt động' ? '🔒' : '🔓'}</button>
-      </td>
-    </tr>
-  `).join('') : `<tr><td colspan="7" class="empty-state">Không tìm thấy tài khoản phù hợp.</td></tr>`;
+  tbody.innerHTML = filtered.length ? filtered.map(u => {
+    const isLocked = u.Trang_Thai === 'Tạm khóa';
+    return `
+      <tr class="${u.Yeu_Cau_Reset_MK === 'Đang yêu cầu' && !isLocked ? 'row-dup' : ''}" style="${isLocked ? 'opacity:0.6;background:#F9FAFB;' : ''}">
+        <td><b>${esc(u.Username_MSSV)}</b></td>
+        <td><b>${esc(u.Ho_Ten)}</b><br><span style="font-size:11.5px;color:#6B7280;">${esc(u.SDT)}</span></td>
+        <td><span class="badge badge-blue">${esc(u.Role)}</span></td>
+        <td>${esc(u.Don_Vi_Doi_Hinh)}</td>
+        <td style="font-size:11.5px;">${u.Device_ID ? `<code>${esc(u.Device_ID)}</code>` : '<span style="color:#9CA3AF;">Chưa gắn</span>'}</td>
+        <td>
+          <span class="badge ${!isLocked ? 'badge-green' : 'badge-gray'}">${esc(u.Trang_Thai)}</span>
+          ${u.Yeu_Cau_Reset_MK === 'Đang yêu cầu' && !isLocked ? '<div style="margin-top:3px;"><span class="badge badge-red">⚠️ Xin Reset MK</span></div>' : ''}
+        </td>
+        <td style="white-space:nowrap;">
+          ${!isLocked ? `<button class="btn btn-outline btn-sm" onclick="openUserModal('${esc(u.Username_MSSV)}')">Sửa</button>` : ''}
+          ${!isLocked && u.Device_ID ? `<button class="btn btn-outline btn-sm" onclick="resetDeviceAction('${esc(u.Username_MSSV)}')">📱 Reset máy</button>` : ''}
+          <button class="btn btn-outline btn-sm" title="${isLocked ? 'Mở khóa tài khoản' : 'Khóa tài khoản'}" onclick="toggleUserStatusAction('${esc(u.Username_MSSV)}')">${!isLocked ? '🔒' : '🔓'}</button>
+        </td>
+      </tr>
+    `;
+  }).join('') : `<tr><td colspan="7" class="empty-state">Không tìm thấy tài khoản phù hợp.</td></tr>`;
 }
 
 function openUserModal(username = '') {
