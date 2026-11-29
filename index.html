@@ -1364,7 +1364,7 @@ function renderDashboardTab() {
       <div class="stat-card"><div class="stat-label">Cần VP xử lý</div><div class="stat-val ${s.kyGuiChoTiepNhan > 0 ? 'danger' : 'success'}">${s.kyGuiChoTiepNhan || 0}</div><div class="stat-sub">Nhập kho • Bàn giao</div></div>
       <div class="stat-card"><div class="stat-label">Vật phẩm đang tại kho VP</div><div class="stat-val blue">${s.kyGuiDangLuu || 0}</div></div>
       <div class="stat-card"><div class="stat-label">Thông báo đang mở</div><div class="stat-val">${s.thongBaoDangMo || 0}</div></div>
-    `}
+    `;
   } else if (role === 'unit_rep') {
     statsHtml = `
       <div class="stat-card"><div class="stat-label">Đội hình</div><div class="stat-val text-val">${esc(STATE.user.donVi)}</div></div>
