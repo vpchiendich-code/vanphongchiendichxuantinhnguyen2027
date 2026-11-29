@@ -1353,20 +1353,19 @@ function renderDashboardTab() {
   let statsHtml = '';
   if (role === 'admin_vp') {
     const kgPendingTotal = s.kyGuiChoTiepNhan || 0;
-    const kgSub = `${s.kyGuiChoNhapKho || 0} nhập kho • ${s.kyGuiChoBanGiao || 0} bàn giao`;
     statsHtml = `
-      <div class="stat-card"><div class="stat-label">Cần xử lý</div><div class="stat-val ${s.viecChuaLam > 0 ? 'danger' : 'success'}">${s.viecChuaLam || 0}</div><div class="stat-sub">Tổng đầu việc chờ duyệt</div></div>
-      <div class="stat-card"><div class="stat-label">Chiến sĩ chính thức</div><div class="stat-val success">${s.soChienSiDoiHinh || 0}</div><div class="stat-sub">Đã chốt toàn chiến dịch</div></div>
-      <div class="stat-card"><div class="stat-label">Ký gửi chờ xử lý</div><div class="stat-val blue">${kgPendingTotal}</div><div class="stat-sub">${kgSub}</div></div>
-      <div class="stat-card"><div class="stat-label">Văn bản cần xử lý</div><div class="stat-val">${s.hoSoChoDuyet || 0}</div><div class="stat-sub">Đang lưu kho: ${s.kyGuiDangLuu || 0} món</div></div>
+      <div class="stat-card"><div class="stat-label">Cần xử lý</div><div class="stat-val ${s.viecChuaLam > 0 ? 'danger' : 'success'}">${s.viecChuaLam || 0}</div></div>
+      <div class="stat-card"><div class="stat-label">Chiến sĩ chính thức</div><div class="stat-val success">${s.soChienSiDoiHinh || 0}</div></div>
+      <div class="stat-card"><div class="stat-label">Ký gửi chờ xử lý</div><div class="stat-val blue">${kgPendingTotal}</div><div class="stat-sub">Nhập kho • Bàn giao</div></div>
+      <div class="stat-card"><div class="stat-label">Văn bản cần xử lý</div><div class="stat-val">${s.hoSoChoDuyet || 0}</div></div>
     `;
   } else if (role === 'ctv_vp') {
     statsHtml = `
       <div class="stat-card"><div class="stat-label">Chưa hoàn thành</div><div class="stat-val ${s.viecChuaLam > 0 ? 'danger' : 'success'}">${s.viecChuaLam || 0}</div></div>
-      <div class="stat-card"><div class="stat-label">Cần VP xử lý</div><div class="stat-val ${s.kyGuiChoTiepNhan > 0 ? 'danger' : 'success'}">${s.kyGuiChoTiepNhan || 0}</div><div class="stat-sub">${s.kyGuiChoNhapKho || 0} nhập kho • ${s.kyGuiChoBanGiao || 0} bàn giao</div></div>
+      <div class="stat-card"><div class="stat-label">Cần VP xử lý</div><div class="stat-val ${s.kyGuiChoTiepNhan > 0 ? 'danger' : 'success'}">${s.kyGuiChoTiepNhan || 0}</div><div class="stat-sub">Nhập kho • Bàn giao</div></div>
       <div class="stat-card"><div class="stat-label">Vật phẩm đang tại kho VP</div><div class="stat-val blue">${s.kyGuiDangLuu || 0}</div></div>
       <div class="stat-card"><div class="stat-label">Thông báo đang mở</div><div class="stat-val">${s.thongBaoDangMo || 0}</div></div>
-    `;
+    `}
   } else if (role === 'unit_rep') {
     statsHtml = `
       <div class="stat-card"><div class="stat-label">Đội hình</div><div class="stat-val text-val">${esc(STATE.user.donVi)}</div></div>
