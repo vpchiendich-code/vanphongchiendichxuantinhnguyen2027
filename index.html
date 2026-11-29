@@ -1331,7 +1331,6 @@ function buildThongBaoCardHtml() {
       <div class="card-header">
         <div class="card-title">📢 Thông báo & Kho Biểu mẫu</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${role === 'admin_vp' && STATE.config.DRIVE_ROOT_URL ? `<a class="btn btn-soft btn-sm" href="${esc(STATE.config.DRIVE_ROOT_URL)}" target="_blank">☁️ Mở Drive Tổng</a>` : ''}
           ${role === 'admin_vp' ? `<button class="btn btn-primary btn-sm" onclick="openThongBaoModal()">+ Đăng Thông báo</button>` : ''}
         </div>
       </div>
